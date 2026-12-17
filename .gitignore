@@ -1,0 +1,19 @@
+# Нууц файлууд (түлхүүр, нууц үг)
+.env
+.env.*
+key.rtf
+*.rtf
+*.pem
+*.key
+
+# Python-ын түр файлууд
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Компьютерийн түр, тохиргооны файлууд
+.DS_Store
+*.log
+.idea/
+.vscode/

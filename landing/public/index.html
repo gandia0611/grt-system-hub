@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GR Technologies – Газар. Ус. Ирээдүйг сэргээнэ.</title>
+<meta name="description" content="GR Technologies – байгаль орчны нөхөн сэргээлт. Төрийн, хувийн болон олон улсын түншүүдтэйгээ хамтран газар, ус, ирээдүйг нөхөн сэргээнэ.">
+<link rel="icon" type="image/svg+xml" href="brand/icon-colour.svg">
+<link rel="stylesheet" href="fonts/montserrat.css">
+<style>
+/* Брэндбүүкийн 4 өнгө, Montserrat. Градиент, сүүдэргүй. */
+:root{--grt-neutral:#F3F1E8;--grt-primary:#17543D;--grt-secondary:#83B84E;--grt-accent:#D9A441;
+      --grt-font:"Montserrat",sans-serif;--grt-weight-heading:600;--grt-weight-body:400}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;font-family:var(--grt-font);font-weight:var(--grt-weight-body);font-size:17px;
+     line-height:1.6;background:var(--grt-neutral);color:var(--grt-primary)}
+h1,h2,h3{font-weight:var(--grt-weight-heading);line-height:1.2;margin:0}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--grt-primary);outline-offset:3px}
+.on-primary :focus-visible{outline-color:var(--grt-neutral)}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 24px}
+.eyebrow{font-size:13px;font-weight:var(--grt-weight-heading);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+.eyebrow span{font-weight:var(--grt-weight-body)}
+.rule{width:48px;height:4px;background:var(--grt-accent);margin:20px 0}
+
+/* Цэс */
+.top{position:sticky;top:0;z-index:10;background:var(--grt-neutral);border-bottom:2px solid var(--grt-primary)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.top img{display:block;width:40px;height:40px}
+.top nav{display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{display:block;padding:8px 14px;border:2px solid transparent;border-radius:10px;
+           text-decoration:none;font-weight:var(--grt-weight-heading);font-size:15px}
+.top nav a:hover{border-color:var(--grt-primary)}
+
+/* Нүүр хэсэг */
+.hero{background:var(--grt-primary);color:var(--grt-neutral);padding:72px 0 88px}
+.hero .logo{display:block;width:300px;max-width:100%;height:auto;margin-bottom:64px}
+.hero h1{font-size:clamp(34px,5.5vw,56px);max-width:16ch}
+.hero .en{margin-top:14px;font-size:clamp(16px,2vw,20px);font-weight:var(--grt-weight-heading)}
+.hero .lead{max-width:60ch;margin-top:8px;font-size:18px}
+.hero .field{margin-top:32px;font-size:12px;letter-spacing:.12em}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-block;padding:13px 22px;border:2px solid var(--grt-primary);border-radius:10px;
+     background:var(--grt-primary);color:var(--grt-neutral);text-decoration:none;
+     font-weight:var(--grt-weight-heading);font-size:16px}
+.btn:hover{background:var(--grt-neutral);color:var(--grt-primary)}
+.on-primary .btn{background:var(--grt-neutral);color:var(--grt-primary);border-color:var(--grt-neutral)}
+.on-primary .btn:hover{background:var(--grt-primary);color:var(--grt-neutral)}
+.on-primary .btn.ghost{background:var(--grt-primary);color:var(--grt-neutral)}
+.on-primary .btn.ghost:hover{background:var(--grt-neutral);color:var(--grt-primary)}
+
+/* Зан чанар */
+.values{border-bottom:2px solid var(--grt-primary)}
+.values ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.values li{padding:28px 24px;font-size:22px;font-weight:var(--grt-weight-heading);
+           border-left:2px solid var(--grt-primary)}
+.values li:first-child{border-left:none;padding-left:0}
+.values li small{display:block;margin-top:2px;font-size:13px;font-weight:var(--grt-weight-body);letter-spacing:.08em}
+
+section{padding:88px 0}
+.section-head{max-width:640px;margin-bottom:44px}
+.section-head h2{font-size:clamp(28px,4vw,40px)}
+.section-head p{margin-top:14px}
+
+/* Үйлчилгээ */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{border:2px solid var(--grt-primary);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:12px}
+.card .num{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:var(--grt-weight-heading);letter-spacing:.12em}
+.card .num::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--grt-secondary)}
+.card h3{font-size:22px}
+.card p{font-size:16px}
+.partners{margin-top:48px;border-top:2px solid var(--grt-primary);padding-top:28px;display:grid;
+         grid-template-columns:minmax(200px,1fr) 2fr;gap:24px;align-items:start}
+.partners h3{font-size:18px}
+.partners ul{list-style:none;margin:0;padding:0;display:flex;gap:10px;flex-wrap:wrap}
+.partners li{padding:7px 16px;border:2px solid var(--grt-primary);border-radius:999px;font-weight:var(--grt-weight-heading);font-size:15px}
+
+/* Холбоо барих */
+.contact{background:var(--grt-primary);color:var(--grt-neutral)}
+.contact .grid{display:grid;grid-template-columns:3fr 2fr;gap:48px;align-items:start}
+.contact h2{font-size:clamp(28px,4vw,40px)}
+.contact .lead{margin-top:14px;max-width:48ch}
+.person{margin-top:32px;border:2px solid var(--grt-neutral);border-radius:12px;padding:24px;max-width:460px}
+.person .name{font-size:20px;font-weight:var(--grt-weight-heading)}
+.person .role{font-size:14px;margin-top:2px}
+.person dl{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:16px}
+.person dt{font-weight:var(--grt-weight-heading)}
+.person dd{margin:0;overflow-wrap:anywhere}
+.person dd a{text-underline-offset:3px}
+.person .todo{margin-top:18px;font-size:14px;border-left:6px solid var(--grt-accent);padding-left:12px}
+.contact .mark{display:flex;justify-content:center}
+.contact .mark img{display:block;width:120px;height:120px}
+
+footer{background:var(--grt-primary);color:var(--grt-neutral);border-top:2px solid var(--grt-neutral);padding:20px 0;font-size:12px;letter-spacing:.08em}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* AI туслах чат */
+.chat-toggle{position:fixed;right:20px;bottom:20px;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:12px 18px;border:2px solid var(--grt-neutral);border-radius:999px;background:var(--grt-primary);
+  color:var(--grt-neutral);font:inherit;font-weight:var(--grt-weight-heading);font-size:16px;cursor:pointer}
+.chat-toggle:hover{border-color:var(--grt-accent)}
+.chat-toggle img{display:block;width:32px;height:32px}
+.chat{position:fixed;right:20px;bottom:20px;z-index:20;width:min(380px,calc(100vw - 24px));
+  height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;background:var(--grt-neutral);
+  color:var(--grt-primary);border:2px solid var(--grt-primary);border-radius:12px;overflow:hidden}
+.chat[hidden],.chat-toggle[hidden]{display:none}
+.chat-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--grt-primary);color:var(--grt-neutral)}
+.chat-head img{display:block;width:32px;height:32px}
+.chat-head .t{flex:1;font-weight:var(--grt-weight-heading);font-size:16px;line-height:1.2}
+.chat-head .t small{display:block;font-weight:var(--grt-weight-body);font-size:12px;letter-spacing:.06em}
+.chat-close{border:2px solid var(--grt-neutral);border-radius:10px;background:var(--grt-primary);color:var(--grt-neutral);
+  font:inherit;font-weight:var(--grt-weight-heading);font-size:14px;padding:6px 12px;cursor:pointer}
+.chat-close:hover{background:var(--grt-neutral);color:var(--grt-primary)}
+.chat-note{padding:10px 14px;font-size:13px;border-bottom:2px solid var(--grt-primary)}
+.chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border:2px solid var(--grt-primary);border-radius:12px;font-size:15px;
+  line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--grt-primary);color:var(--grt-neutral)}
+.msg.bot{align-self:flex-start}
+.msg.wait{opacity:.7}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:2px solid var(--grt-primary)}
+.chat-form textarea{flex:1;resize:none;height:46px;padding:10px 12px;border:2px solid var(--grt-primary);border-radius:10px;
+  background:var(--grt-neutral);color:var(--grt-primary);font:inherit;font-size:15px}
+.chat-form button{border:2px solid var(--grt-primary);border-radius:10px;background:var(--grt-primary);color:var(--grt-neutral);
+  font:inherit;font-weight:var(--grt-weight-heading);font-size:15px;padding:0 16px;cursor:pointer}
+.chat-form button:hover:not(:disabled){background:var(--grt-neutral);color:var(--grt-primary)}
+.chat-form button:disabled{opacity:.5;cursor:default}
+.chat :focus-visible,.chat-toggle:focus-visible{outline:3px solid var(--grt-accent);outline-offset:2px}
+.chat-head :focus-visible{outline-color:var(--grt-neutral)}
+
+@media(max-width:860px){
+  section{padding:64px 0}
+  .cards{grid-template-columns:1fr}
+  .partners,.contact .grid{grid-template-columns:1fr}
+  .contact .mark{justify-content:flex-start;order:-1}
+  .contact .mark img{width:80px;height:80px}
+  .values ul{grid-template-columns:1fr}
+  .values li{border-left:none;border-top:2px solid var(--grt-primary);padding:18px 0}
+  .values li:first-child{border-top:none}
+}
+@media(max-width:520px){
+  .wrap{padding:0 20px}
+  .hero{padding:48px 0 64px}
+  .hero .logo{margin-bottom:44px}
+  .top nav a{padding:8px 10px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#nuur" aria-label="GR Technologies – нүүр хэсэг"><img src="brand/icon-colour.svg" alt="GR Technologies"></a>
+    <nav aria-label="Үндсэн цэс">
+      <a href="#nuur">Нүүр</a>
+      <a href="#uilchilgee">Үйлчилгээ</a>
+      <a href="#holboo">Холбоо барих</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Нүүр хэсэг -->
+  <div class="hero on-primary" id="nuur">
+    <div class="wrap">
+      <img class="logo" src="brand/logo-white.svg" alt="GR Technologies">
+      <h1>Газар. Ус. Ирээдүйг сэргээнэ.</h1>
+      <p class="en">Restoring Land. Water. Future.</p>
+      <div class="rule"></div>
+      <p class="lead">Бид төрийн, хувийн болон олон улсын түншүүдтэйгээ хамтран газар, ус, ирээдүйг нөхөн сэргээнэ.</p>
+      <div class="actions">
+        <a class="btn" href="#uilchilgee">Үйлчилгээгээ үзэх</a>
+        <a class="btn ghost" href="#holboo">Холбоо барих</a>
+      </div>
+      <p class="field">БАЙГАЛЬ ОРЧНЫ НӨХӨН СЭРГЭЭЛТ · ENVIRONMENTAL REMEDIATION</p>
+    </div>
+  </div>
+
+  <div class="values">
+    <div class="wrap">
+      <ul aria-label="Бидний зан чанар">
+        <li>Тайван<small>CALM</small></li>
+        <li>Аюулгүй<small>SAFE</small></li>
+        <li>Нөхөрсөг<small>FRIENDLY</small></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2. Үйлчилгээ -->
+  <section id="uilchilgee">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Үйлчилгээ <span>/ Services</span></p>
+        <h2>Бид юу хийдэг вэ</h2>
+        <p>Бид энгийн үгээр ярьж, мэргэжлийн нэр томьёог тайлбарлан хэлнэ.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <p class="num">01</p>
+          <h3>Зөвлөгөө</h3>
+          <p>Газар, усны нөхцөл байдлын талаар анхан шатны зөвлөгөө өгнө.</p>
+        </article>
+        <article class="card">
+          <p class="num">02</p>
+          <h3>Талбайн үзлэг, дээж авалт</h3>
+          <p>Газар дээр нь очиж үзэж, хөрс болон усны дээж авна.</p>
+        </article>
+        <article class="card">
+          <p class="num">03</p>
+          <h3>Усны чанарын шинжилгээ</h3>
+          <p>Авсан усны дээжийг шинжилж, үр дүнг тайлбарлан хүргэнэ.</p>
+        </article>
+      </div>
+      <div class="partners">
+        <h3>Бид хэнтэй хамтардаг вэ<br><small style="font-weight:400;font-size:13px">Who we work with</small></h3>
+        <ul>
+          <li>Төрийн байгууллага</li>
+          <li>Хувийн хэвшил</li>
+          <li>Олон улсын байгууллага</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Холбоо барих -->
+  <section class="contact on-primary" id="holboo">
+    <div class="wrap grid">
+      <div>
+        <p class="eyebrow">Холбоо барих <span>/ Contact</span></p>
+        <h2>Бидэнтэй холбогдоорой</h2>
+        <p class="lead">Асуух зүйл, хамтран ажиллах санал байвал бидэнд бичээрэй. Бид тайван, ойлгомжтой хариулна.</p>
+        <div class="person">
+          <p class="name">Gandirsan Sansar</p>
+          <p class="role">Co-founder &amp; COO</p>
+          <!--CONTACT_ITEMS-->
+        </div>
+      </div>
+      <div class="mark"><img src="brand/icon-white.svg" alt="" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>БАЙГАЛЬ ОРЧНЫ НӨХӨН СЭРГЭЭЛТ</span>
+    <span>© GR TECHNOLOGIES</span>
+  </div>
+</footer>
+
+<button class="chat-toggle" id="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel">
+  <img src="brand/icon-white.svg" alt="" aria-hidden="true">AI туслах
+</button>
+
+<div class="chat" id="chat-panel" role="dialog" aria-label="AI туслах" hidden>
+  <div class="chat-head">
+    <img src="brand/icon-white.svg" alt="" aria-hidden="true">
+    <div class="t">AI туслах<small>AI assistant</small></div>
+    <button class="chat-close" id="chat-close" type="button">Хаах</button>
+  </div>
+  <p class="chat-note">Энэ бол хиймэл оюун. Чухал мэдээллийг бидэнтэй холбогдож баталгаажуулаарай.</p>
+  <div class="chat-log" id="chat-log" role="log" aria-live="polite">
+    <p class="msg bot">Сайн байна уу. Би GRT-ийн AI туслах. Бидний үйлчилгээ, ажлын тухай асуугаарай.</p>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <textarea id="chat-input" maxlength="500" rows="1" aria-label="Асуултаа бичнэ үү" placeholder="Асуултаа бичнэ үү"></textarea>
+    <button id="chat-send" type="submit">Илгээх</button>
+  </form>
+</div>
+<script src="chat.js"></script>
+
+</body>
+</html>
