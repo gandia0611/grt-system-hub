@@ -3,12 +3,15 @@
 Ажиллуулах:  python3 server.py   →   http://localhost:3000
 (Python-ы суурь сан л хэрэглэнэ, нэмж суулгах зүйл байхгүй.)
 
-OpenAI түлхүүр: ../.env файлын OPENAI_API_KEY (хөтөч рүү хэзээ ч явахгүй).
-Хүсвэл OPENAI_MODEL мөрөөр загварыг солино (үндсэн нь gpt-4o-mini).
+Порт: орчны хувьсагч PORT (платформ өгнө), байхгүй бол 3000.
+Хаяг: бүх хаягаас хүсэлт хүлээнэ (0.0.0.0).
+OpenAI түлхүүр: ../.env файлын OPENAI_API_KEY, .env байхгүй бол орчны хувьсагчаас.
+Хөтөч рүү хэзээ ч явахгүй. Хүсвэл OPENAI_MODEL-оор загварыг солино (үндсэн нь gpt-4o-mini).
 """
 
 import html
 import json
+import os
 import ssl
 import time
 import urllib.error
@@ -17,11 +20,22 @@ from collections import defaultdict, deque
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
+from urllib.parse import urlsplit
 
 PUBLIC = Path(__file__).resolve().parent / "public"
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
-HOST, PORT = "127.0.0.1", 3000  # Зөвхөн энэ компьютер дээрээс нээгдэнэ
-ALLOWED_HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
+HOST = "0.0.0.0"  # бүх хаягаас хүсэлт хүлээнэ (платформд шаардлагатай)
+
+
+def get_port() -> int:
+    try:
+        port = int(os.environ.get("PORT", "3000"))
+    except ValueError:
+        return 3000
+    return port if 0 < port < 65536 else 3000
+
+
+PORT = get_port()
 
 # ---------------------------------------------------------------------------
 # Холбоо барих мэдээлэл – ЭНД БӨГЛӨНӨ. Хоосон үлдээсэн мөр хуудсанд харагдахгүй.
@@ -110,6 +124,12 @@ MSG_SLOW = "Хэт олон асуулт ирлээ. Нэг минут орчи�
 
 
 def read_env(name: str) -> str:
+    """Эхлээд .env файлаас, байхгүй бол орчны хувьсагчаас (платформын тохиргоо)."""
+    value = read_env_file(name)
+    return value if value else os.environ.get(name, "").strip()
+
+
+def read_env_file(name: str) -> str:
     try:
         for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -121,6 +141,14 @@ def read_env(name: str) -> str:
     except OSError:
         pass
     return ""
+
+
+def client_ip(handler) -> str:
+    """Платформын proxy ард бүх хүн нэг IP-тэй харагдана. Proxy-ийн нэмсэн
+    X-Forwarded-For-ийн хамгийн сүүлийн утгыг (түүний бодитоор харсан IP) авна."""
+    forwarded = handler.headers.get("X-Forwarded-For", "")
+    last = forwarded.split(",")[-1].strip() if forwarded else ""
+    return last[:64] or handler.client_address[0]
 
 
 def allowed(ip: str) -> bool:
@@ -228,11 +256,9 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path.split("?", 1)[0] != "/api/chat":
             return self.send_json(404, {"error": "Олдсонгүй."})
-        # Зөвхөн манай хуудаснаас ирсэн хүсэлтийг хүлээн авна.
-        if self.headers.get("Host", "") not in ALLOWED_HOSTS:
-            return self.send_json(403, {"error": "Зөвшөөрөгдөөгүй."})
+        # Зөвхөн манай хуудаснаас (ижил домэйнээс) ирсэн хүсэлтийг хүлээн авна.
         origin = self.headers.get("Origin")
-        if origin and origin not in {f"http://{h}" for h in ALLOWED_HOSTS}:
+        if origin and urlsplit(origin).netloc != self.headers.get("Host", ""):
             return self.send_json(403, {"error": "Зөвшөөрөгдөөгүй."})
         if "application/json" not in self.headers.get("Content-Type", ""):
             return self.send_json(415, {"error": "Буруу хүсэлт."})
@@ -249,7 +275,7 @@ class Handler(SimpleHTTPRequestHandler):
         messages = clean_messages(payload)
         if messages is None:
             return self.send_json(400, {"error": "Асуултаа бичнэ үү."})
-        if not allowed(self.client_address[0]):
+        if not allowed(client_ip(self)):
             return self.send_json(429, {"error": MSG_SLOW})
         status, text = ask_openai(messages)
         self.send_json(status, {"reply": text} if status == 200 else {"error": text})
@@ -257,7 +283,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"GRT landing: http://localhost:{PORT}  (зогсоох: Ctrl+C)", flush=True)
+    print(f"GRT landing: {HOST}:{PORT} дээр асаалаа (локалд: http://localhost:{PORT}, зогсоох: Ctrl+C)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
