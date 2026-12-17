@@ -1,7 +1,10 @@
 """GRT landing page – нэг хуудастай сайт + «AI туслах» чат.
 
-Ажиллуулах:  python3 server.py   →   http://localhost:3000
-(Python-ы суурь сан л хэрэглэнэ, нэмж суулгах зүйл байхгүй.)
+Ажиллуулах:  .venv/bin/python landing/server.py   →   http://localhost:3000
+Удирдлагын самбар (../app.py):                      →   http://localhost:3000/admin
+(Landing нь Python-ы суурь сан л хэрэглэнэ. /admin-д .venv доторх Flask хэрэгтэй;
+Flask байхгүй бол landing хэвийн ажиллаж, зөвхөн /admin нээгдэхгүй.)
+/admin нь зөвхөн энэ компьютерээс нээгдэнэ – гаднаас хандвал 404.
 
 Порт: орчны хувьсагч PORT (платформ өгнө), байхгүй бол 3000.
 Хаяг: бүх хаягаас хүсэлт хүлээнэ (0.0.0.0).
@@ -13,6 +16,7 @@ import html
 import json
 import os
 import ssl
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -20,7 +24,8 @@ from collections import defaultdict, deque
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
+from wsgiref.handlers import SimpleHandler
 
 PUBLIC = Path(__file__).resolve().parent / "public"
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -216,6 +221,26 @@ def ask_openai(messages: list) -> tuple[int, str]:
         return 502, MSG_BUSY
 
 
+# ---------------------------------------------------------------------------
+# Удирдлагын самбар (/admin) – ../app.py доторх Flask аппыг энд холбоно
+# ---------------------------------------------------------------------------
+ADMIN_PREFIX = "/admin"
+LOCAL_HOSTS = ("localhost", "127.0.0.1")
+
+
+def load_admin_app():
+    """Flask апп, эсвэл ачаалж чадахгүй бол None (landing зогсохгүй)."""
+    root = str(Path(__file__).resolve().parent.parent)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    try:
+        from app import app  # анх /admin нээхэд л ачаална
+        return app
+    except Exception as e:  # Flask суугаагүй, .env дутуу гэх мэт
+        print(f"[admin] ачаалж чадсангүй: {type(e).__name__}: {e}", flush=True)
+        return None
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(PUBLIC), **kwargs)
@@ -240,7 +265,70 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def is_admin_path(self) -> bool:
+        path = self.path.split("?", 1)[0]
+        return path == ADMIN_PREFIX or path.startswith(ADMIN_PREFIX + "/")
+
+    def is_local(self) -> bool:
+        """Зөвхөн энэ компьютерээс, proxy дамжаагүй хүсэлт."""
+        try:
+            host = urlsplit("//" + self.headers.get("Host", "")).hostname
+        except ValueError:
+            return False
+        return (self.client_address[0] == "127.0.0.1" and host in LOCAL_HOSTS
+                and "X-Forwarded-For" not in self.headers)
+
+    def serve_admin(self):
+        if not self.is_local():
+            return self.send_error(404)
+        path, _, query = self.path.partition("?")
+        if path == ADMIN_PREFIX:
+            self.send_response(302)
+            self.send_header("Location", ADMIN_PREFIX + "/")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
+        app = load_admin_app()
+        if app is None:
+            return self.send_json(503, {
+                "error": "Самбар ачаалагдсангүй. Серверийг «.venv/bin/python landing/server.py» гэж асаана уу."})
+        environ = {
+            "REQUEST_METHOD": self.command,
+            "SCRIPT_NAME": ADMIN_PREFIX,
+            "PATH_INFO": unquote(path[len(ADMIN_PREFIX):], "iso-8859-1"),
+            "QUERY_STRING": query,
+            "SERVER_NAME": "localhost",
+            "SERVER_PORT": str(PORT),
+            "SERVER_PROTOCOL": self.request_version,
+            "REMOTE_ADDR": self.client_address[0],
+            "CONTENT_TYPE": self.headers.get("Content-Type", ""),
+            "CONTENT_LENGTH": self.headers.get("Content-Length", ""),
+        }
+        for key in set(self.headers.keys()):
+            name = key.upper().replace("-", "_")
+            if name not in ("CONTENT_TYPE", "CONTENT_LENGTH") and "_" not in key:
+                sep = "; " if name == "COOKIE" else ", "
+                environ["HTTP_" + name] = sep.join(self.headers.get_all(key))
+        handler = SimpleHandler(self.rfile, self.wfile, sys.stderr, environ,
+                                multithread=True, multiprocess=False)
+        handler.http_version = "1.0"
+        handler.origin_server = True
+
+        def logged_app(env, start_response):
+            def start(status, headers, exc_info=None):
+                self.log_request(status.split(" ", 1)[0])
+                return start_response(status, headers, exc_info)
+            return app(env, start)
+
+        handler.run(logged_app)
+
+    def do_HEAD(self):
+        if self.is_admin_path():
+            return self.serve_admin()
+        super().do_HEAD()
+
     def do_GET(self):
+        if self.is_admin_path():
+            return self.serve_admin()
         path = self.path.split("?", 1)[0].split("#", 1)[0]
         if path in ("/", "/index.html"):
             page = (PUBLIC / "index.html").read_text(encoding="utf-8")
@@ -254,6 +342,8 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
+        if self.is_admin_path():
+            return self.serve_admin()
         if self.path.split("?", 1)[0] != "/api/chat":
             return self.send_json(404, {"error": "Олдсонгүй."})
         # Зөвхөн манай хуудаснаас (ижил домэйнээс) ирсэн хүсэлтийг хүлээн авна.

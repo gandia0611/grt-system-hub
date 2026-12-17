@@ -3,7 +3,7 @@ services:
     name: grt-landing
     runtime: python
     plan: free
-    buildCommand: echo "Build шаардлагагүй"
+    buildCommand: pip install -r requirements.txt
     startCommand: python landing/server.py
     healthCheckPath: /
     envVars:
